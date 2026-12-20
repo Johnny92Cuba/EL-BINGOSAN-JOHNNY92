@@ -11,35 +11,17 @@ async function crearTabla(env) {
   `).run();
 }
 
-export async function onRequestGet({ request, env }) {
+export async function onRequestGet({ env }) {
   try {
     await crearTabla(env);
 
-    const esAdmin = request.headers.get("Authorization") ===
-      `Bearer ${env.ADMIN_PASSWORD}`;
-
-    const url = new URL(request.url);
-    const verVip = url.searchParams.get("vip") === "1";
-
-    let consulta;
-    if (esAdmin) {
-      consulta = await env.DB.prepare(
-        "SELECT * FROM pronosticos ORDER BY id DESC"
-      ).all();
-    } else if (verVip) {
-      return Response.json({
-        correcto: false,
-        mensaje: "Acceso VIP no autorizado"
-      }, { status: 401 });
-    } else {
-      consulta = await env.DB.prepare(
-        "SELECT * FROM pronosticos WHERE tipo = 'publico' ORDER BY id DESC"
-      ).all();
-    }
+    const resultado = await env.DB.prepare(
+      "SELECT * FROM pronosticos WHERE tipo = 'publico' ORDER BY id DESC"
+    ).all();
 
     return Response.json({
       correcto: true,
-      pronosticos: consulta.results
+      pronosticos: resultado.results
     });
   } catch (error) {
     return Response.json({
@@ -51,16 +33,20 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost({ request, env }) {
   try {
-    const clave = request.headers.get("Authorization");
+    const autorizacion = request.headers.get("Authorization");
 
-    if (clave !== `Bearer ${env.ADMIN_PASSWORD}`) {
+    if (
+      !env.ADMIN_PASSWORD ||
+      autorizacion !== `Bearer ${env.ADMIN_PASSWORD}`
+    ) {
       return Response.json({
         correcto: false,
-        mensaje: "Acceso no autorizado"
+        mensaje: "Clave incorrecta"
       }, { status: 401 });
     }
 
     await crearTabla(env);
+
     const datos = await request.json();
 
     if (!datos.fecha || !datos.categoria || !datos.numeros) {
@@ -70,19 +56,23 @@ export async function onRequestPost({ request, env }) {
       }, { status: 400 });
     }
 
-    await env.DB.prepare(
-      "INSERT INTO pronosticos (fecha, categoria, numeros, tipo) VALUES (?, ?, ?, ?)"
-    ).bind(
+    const tipo = datos.tipo === "vip" ? "vip" : "publico";
+
+    await env.DB.prepare(`
+      INSERT INTO pronosticos (fecha, categoria, numeros, tipo)
+      VALUES (?, ?, ?, ?)
+    `).bind(
       datos.fecha,
       datos.categoria,
       datos.numeros,
-      datos.tipo === "vip" ? "vip" : "publico"
+      tipo
     ).run();
 
     return Response.json({
       correcto: true,
-      mensaje: "Pronóstico publicado"
+      mensaje: "Pronóstico publicado correctamente"
     });
+
   } catch (error) {
     return Response.json({
       correcto: false,
