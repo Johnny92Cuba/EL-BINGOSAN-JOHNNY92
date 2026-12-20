@@ -73,10 +73,4 @@ export async function onRequestPost({ request, env }) {
       mensaje: "Pronóstico publicado correctamente"
     });
 
-  } catch (error) {
-    return Response.json({
-      correcto: false,
-      error: error.message
-    }, { status: 500 });
-  }
-}
+ 
