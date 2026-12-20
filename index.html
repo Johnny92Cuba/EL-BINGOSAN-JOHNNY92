@@ -3,59 +3,130 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EL BINGOSAN | Johnny92</title>
+<title>EL BINGOSAN | JOHNNY92</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:35px 15px;background:linear-gradient(135deg,#17120a,#000);border-bottom:2px solid #c9a34b}
-.logo{font-size:42px;font-weight:900;color:#e6c36a}
-.sub{color:#d9d9d9;letter-spacing:4px}
-nav{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:20px}
-button{background:#c9a34b;color:#080808;border:0;padding:12px 18px;border-radius:7px;font-weight:bold;cursor:pointer}
-main{max-width:850px;margin:20px auto;padding:15px}
-.card{background:#171717;border:1px solid #725a2c;border-radius:12px;padding:22px;margin:18px 0}
-h2{color:#e6c36a}
-.number{font-size:28px;color:#e6c36a;font-weight:bold;letter-spacing:5px}
-footer{text-align:center;color:#aaa;padding:30px}
+body{margin:0;background:#080808;color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:30px 15px;background:linear-gradient(135deg,#080808,#302000,#080808);border-bottom:2px solid #d4af37}
+.logo{font-size:55px}
+h1{color:#e5c45b;letter-spacing:3px;margin:8px 0}
+.sub{color:#d5d5d5;letter-spacing:3px}
+nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:18px}
+button{background:#d4af37;color:#111;border:0;padding:13px 19px;border-radius:7px;font-weight:bold;cursor:pointer}
+main{max-width:850px;margin:auto;padding:15px}
+.panel{background:#151515;border:1px solid #8c7026;border-radius:12px;padding:20px;margin:15px 0}
+h2{color:#e5c45b}
+input,select,textarea{width:100%;padding:12px;margin:7px 0;background:#252525;color:white;border:1px solid #777;border-radius:6px}
+.pronostico{background:#202020;padding:15px;border-left:4px solid #d4af37;margin:12px 0;border-radius:7px}
+.vip{color:#f1d36b}
+.hidden{display:none}
+footer{text-align:center;color:#999;padding:30px}
 </style>
 </head>
 <body>
 <header>
-<div style="font-size:55px">🦩</div>
-<div class="logo">EL BINGOSAN</div>
-<div class="sub">JOHNNY92</div>
-<p>🍀 LA DOSIS EXACTA 🍀</p>
+<div class="logo">🦩</div>
+<h1>EL BINGOSAN</h1>
+<div class="sub">JOHNNY92 · LA DOSIS EXACTA</div>
+<p>PRONÓSTICOS DE LOTERÍA</p>
 </header>
+
 <nav>
-<button onclick="show('publico')">PRONÓSTICOS</button>
-<button onclick="show('vip')">ZONA VIP 🔒</button>
-<button onclick="show('registro')">REGISTRARSE</button>
+<button onclick="mostrar('publicos')">PRONÓSTICOS</button>
+<button onclick="mostrar('vip')">🔒 ZONA VIP</button>
+<button onclick="mostrar('admin')">ADMINISTRADOR</button>
 </nav>
+
 <main>
-<section id="publico" class="card">
-<h2>🇺🇸 PRONÓSTICO DEL DÍA</h2>
-<p>Bienvenidos a EL BINGOSAN</p>
-<p>Próximamente encontrarás aquí los pronósticos públicos.</p>
+<section id="publicos" class="panel">
+<h2>🎯 PRONÓSTICOS PÚBLICOS</h2>
+<div id="listaPublica">Cargando pronósticos...</div>
 </section>
-<section id="vip" class="card" hidden>
-<h2>👑 ACCESO VIP</h2>
-<input id="codigo" placeholder="Código VIP">
-<button onclick="alert('El acceso VIP se configurará con autenticación segura en el siguiente paso.')">ENTRAR</button>
+
+<section id="vip" class="panel hidden">
+<h2 class="vip">🔒 PRONÓSTICOS VIP</h2>
+<p>Zona exclusiva para miembros VIP.</p>
+<p>El acceso de miembros todavía está en construcción.</p>
 </section>
-<section id="registro" class="card" hidden>
-<h2>REGISTRO DE USUARIOS</h2>
-<input placeholder="Nombre"><br><br>
-<input placeholder="Usuario"><br><br>
-<input type="password" placeholder="Contraseña"><br><br>
-<button onclick="alert('El registro se activará al conectar la base de datos.')">CREAR CUENTA</button>
+
+<section id="admin" class="panel hidden">
+<h2>⚙️ PANEL ADMINISTRADOR</h2>
+<p>Acceso privado para JOHNNY92.</p>
+<input type="password" id="clave" placeholder="Contraseña de administrador">
+<input type="date" id="fecha">
+<select id="categoria">
+<option>Pronóstico general</option>
+<option>Decena</option>
+<option>Terminal</option>
+<option>Centenas</option>
+<option>Parle</option>
+<option>Tripleta</option>
+</select>
+<select id="tipo">
+<option value="publico">Público</option>
+<option value="vip">VIP</option>
+</select>
+<textarea id="numeros" placeholder="Escribe los números del pronóstico"></textarea>
+<button onclick="publicar()">PUBLICAR PRONÓSTICO</button>
+<p id="mensaje"></p>
 </section>
 </main>
-<footer>© 2026 EL BINGOSAN · JOHNNY92</footer>
+
+<footer>© 2026 EL BINGOSAN · JOHNNY92 🦩</footer>
+
 <script>
-function show(id){
-document.querySelectorAll('main section').forEach(s=>s.hidden=true);
-document.getElementById(id).hidden=false;
+function mostrar(id){
+ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
 }
+async function cargar(){
+ try{
+  const r=await fetch('/api/pronosticos');
+  const d=await r.json();
+  const lista=document.getElementById('listaPublica');
+  lista.innerHTML='';
+  if(!d.correcto||!d.pronosticos.length){
+   lista.textContent='Todavía no hay pronósticos publicados.';
+   return;
+  }
+  d.pronosticos.forEach(p=>{
+   const div=document.createElement('div');
+   div.className='pronostico';
+   div.textContent=p.fecha+' | '+p.categoria+' | '+p.numeros;
+   lista.appendChild(div);
+  });
+ }catch(e){
+  document.getElementById('listaPublica').textContent='No se pudieron cargar los pronósticos.';
+ }
+}
+async function publicar(){
+ const clave=document.getElementById('clave').value;
+ const fecha=document.getElementById('fecha').value;
+ const categoria=document.getElementById('categoria').value;
+ const tipo=document.getElementById('tipo').value;
+ const numeros=document.getElementById('numeros').value;
+ const mensaje=document.getElementById('mensaje');
+ if(!clave||!fecha||!numeros.trim()){
+  mensaje.textContent='Completa todos los campos.';
+  return;
+ }
+ try{
+  const r=await fetch('/api/pronosticos',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','Authorization':'Bearer '+clave},
+   body:JSON.stringify({fecha,categoria,numeros,tipo})
+  });
+  const d=await r.json();
+  mensaje.textContent=d.mensaje||d.error||'Operación terminada';
+  if(d.correcto){
+   document.getElementById('numeros').value='';
+   cargar();
+  }
+ }catch(e){
+  mensaje.textContent='Error de conexión.';
+ }
+}
+cargar();
 </script>
 </body>
 </html>
