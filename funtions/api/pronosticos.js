@@ -11,17 +11,35 @@ async function crearTabla(env) {
   `).run();
 }
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
   try {
     await crearTabla(env);
 
-    const resultado = await env.DB.prepare(
-      "SELECT * FROM pronosticos ORDER BY id DESC"
-    ).all();
+    const esAdmin = request.headers.get("Authorization") ===
+      `Bearer ${env.ADMIN_PASSWORD}`;
+
+    const url = new URL(request.url);
+    const verVip = url.searchParams.get("vip") === "1";
+
+    let consulta;
+    if (esAdmin) {
+      consulta = await env.DB.prepare(
+        "SELECT * FROM pronosticos ORDER BY id DESC"
+      ).all();
+    } else if (verVip) {
+      return Response.json({
+        correcto: false,
+        mensaje: "Acceso VIP no autorizado"
+      }, { status: 401 });
+    } else {
+      consulta = await env.DB.prepare(
+        "SELECT * FROM pronosticos WHERE tipo = 'publico' ORDER BY id DESC"
+      ).all();
+    }
 
     return Response.json({
       correcto: true,
-      pronosticos: resultado.results
+      pronosticos: consulta.results
     });
   } catch (error) {
     return Response.json({
@@ -43,7 +61,6 @@ export async function onRequestPost({ request, env }) {
     }
 
     await crearTabla(env);
-
     const datos = await request.json();
 
     if (!datos.fecha || !datos.categoria || !datos.numeros) {
