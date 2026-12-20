@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EL BINGOSAN | Johnny92</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:35px 15px;background:linear-gradient(135deg,#17120a,#000);border-bottom:2px solid #c9a34b}
+.logo{font-size:42px;font-weight:900;color:#e6c36a}
+.sub{color:#d9d9d9;letter-spacing:4px}
+nav{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:20px}
+button{background:#c9a34b;color:#080808;border:0;padding:12px 18px;border-radius:7px;font-weight:bold;cursor:pointer}
+main{max-width:850px;margin:20px auto;padding:15px}
+.card{background:#171717;border:1px solid #725a2c;border-radius:12px;padding:22px;margin:18px 0}
+h2{color:#e6c36a}
+.number{font-size:28px;color:#e6c36a;font-weight:bold;letter-spacing:5px}
+footer{text-align:center;color:#aaa;padding:30px}
+</style>
+</head>
+<body>
+<header>
+<div style="font-size:55px">🦩</div>
+<div class="logo">EL BINGOSAN</div>
+<div class="sub">JOHNNY92</div>
+<p>🍀 LA DOSIS EXACTA 🍀</p>
+</header>
+<nav>
+<button onclick="show('publico')">PRONÓSTICOS</button>
+<button onclick="show('vip')">ZONA VIP 🔒</button>
+<button onclick="show('registro')">REGISTRARSE</button>
+</nav>
+<main>
+<section id="publico" class="card">
+<h2>🇺🇸 PRONÓSTICO DEL DÍA</h2>
+<p>Bienvenidos a EL BINGOSAN</p>
+<p>Próximamente encontrarás aquí los pronósticos públicos.</p>
+</section>
+<section id="vip" class="card" hidden>
+<h2>👑 ACCESO VIP</h2>
+<input id="codigo" placeholder="Código VIP">
+<button onclick="alert('El acceso VIP se configurará con autenticación segura en el siguiente paso.')">ENTRAR</button>
+</section>
+<section id="registro" class="card" hidden>
+<h2>REGISTRO DE USUARIOS</h2>
+<input placeholder="Nombre"><br><br>
+<input placeholder="Usuario"><br><br>
+<input type="password" placeholder="Contraseña"><br><br>
+<button onclick="alert('El registro se activará al conectar la base de datos.')">CREAR CUENTA</button>
+</section>
+</main>
+<footer>© 2026 EL BINGOSAN · JOHNNY92</footer>
+<script>
+function show(id){
+document.querySelectorAll('main section').forEach(s=>s.hidden=true);
+document.getElementById(id).hidden=false;
+}
+</script>
+</body>
+</html>
