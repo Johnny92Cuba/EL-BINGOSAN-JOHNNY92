@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <title>Panel VIP | JOHNNY92</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand brand-link" href="/"><span class="mark">92</span><div><strong>JOHNNY92</strong><small>ADMINISTRACIÓN VIP</small></div></a>
+    <a class="admin-link" href="/">Ver página</a>
+  </header>
+  <main class="wrap admin-wrap">
+    <section class="hero compact"><p class="eyebrow">ACCESO PRIVADO</p><h1>Panel de administración</h1><p class="muted">Publica y administra tus pronósticos.</p></section>
+    <section id="login-panel" class="panel">
+      <h2>Iniciar sesión</h2>
+      <form id="login-form">
+        <label for="password">Contraseña de administrador</label>
+        <input id="password" type="password" autocomplete="current-password" required placeholder="Introduce tu contraseña">
+        <button class="primary" type="submit">Entrar</button>
+      </form>
+      <p id="login-message" class="form-message" aria-live="polite"></p>
+    </section>
+    <section id="admin-panel" class="panel hidden">
+      <div class="section-head"><h2>Nuevo pronóstico</h2><button id="logout" class="secondary">Cerrar sesión</button></div>
+      <form id="publish-form">
+        <div class="field-grid">
+          <div><label for="fecha">Fecha</label><input id="fecha" type="date" required></div>
+          <div><label for="categoria">Categoría / sorteo</label><select id="categoria" required><option value="">Seleccionar</option><option>Florida</option><option>Georgia</option><option>New York</option><option>Dominicana</option><option>Pronóstico VIP</option><option>General</option></select></div>
+        </div>
+        <label for="numeros">Números</label>
+        <textarea id="numeros" rows="5" required placeholder="Ejemplo:&#10;73-52V-49V-60V&#10;57V-83V-19V-82V"></textarea>
+        <div class="field-grid">
+          <div><label for="tipo">Visibilidad</label><select id="tipo"><option value="publico">Público</option><option value="vip">VIP</option></select></div>
+          <div class="align-end"><button class="primary" type="submit">Publicar pronóstico</button></div>
+        </div>
+      </form>
+      <p id="publish-message" class="form-message" aria-live="polite"></p>
+      <hr>
+      <h2>Pronósticos publicados</h2>
+      <div id="admin-list" class="admin-list"></div>
+    </section>
+  </main>
+  <footer>JOHNNY92 · EL BINGOSAN</footer>
+  <script src="/admin.js"></script>
+</body>
+</html>
