@@ -1,21 +1,13 @@
 export async function onRequestPost({ request, env }) {
   try {
-    const clave = request.headers.get("Authorization");
+    const authorization = request.headers.get("Authorization");
+    const claveCorrecta = `Bearer ${env.ADMIN_PASSWORD}`;
 
-    if (clave !== `Bearer ${env.ADMIN_PASSWORD}`) {
+    if (!env.ADMIN_PASSWORD || authorization !== claveCorrecta) {
       return Response.json({
         correcto: false,
-        mensaje: "Acceso no autorizado"
+        mensaje: "Clave incorrecta"
       }, { status: 401 });
-    }
-
-    const datos = await request.json();
-
-    if (!datos.usuario || !datos.contrasena) {
-      return Response.json({
-        correcto: false,
-        mensaje: "Faltan datos"
-      }, { status: 400 });
     }
 
     return Response.json({
@@ -26,7 +18,7 @@ export async function onRequestPost({ request, env }) {
   } catch (error) {
     return Response.json({
       correcto: false,
-      error: error.message
+      mensaje: "Error interno del servidor"
     }, { status: 500 });
   }
 }
