@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>Raspa y Gana | EL BINGOSAN</title>
+<style>
+:root{color-scheme:dark;--gold:#d9b45b;--bg:#090909;--panel:#171717;--muted:#b9b1a2}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#302511 0,#090909 58%);color:#f7f1e5;font-family:Arial,Helvetica,sans-serif}
+header{text-align:center;padding:25px 15px 12px}
+a{color:var(--gold);text-decoration:none}
+.brand{font-size:12px;letter-spacing:3px;color:var(--gold);font-weight:bold}
+h1{color:var(--gold);font-size:clamp(30px,8vw,46px);margin:12px 0 5px;letter-spacing:2px}
+.subtitle{color:var(--muted);font-size:14px}
+main{width:min(520px,calc(100% - 28px));margin:18px auto 40px}
+.panel{background:linear-gradient(145deg,#1c1c1c,#101010);border:1px solid #80672e;border-radius:17px;padding:20px;box-shadow:0 15px 45px #0008}
+.prize{text-align:center;color:var(--gold);font-size:28px;font-weight:900;margin:8px 0}
+.prize small{display:block;color:#c9c0ae;font-size:12px;letter-spacing:2px;margin-bottom:5px}
+.instructions{text-align:center;color:#c9c0ae;line-height:1.5;font-size:14px}
+.ticket{margin:22px auto 14px;min-height:180px;border:2px dashed #8a6b2c;border-radius:14px;background:repeating-linear-gradient(135deg,#292929,#292929 10px,#222 10px,#222 20px);display:flex;align-items:center;justify-content:center;flex-direction:column;padding:20px;position:relative;overflow:hidden}
+.ticket.ready{background:linear-gradient(145deg,#241e10,#151515);border-style:solid}
+.ticket-label{color:#d8bd77;font-size:12px;letter-spacing:2px;margin-bottom:15px}
+.numbers{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.number{display:grid;place-items:center;width:52px;height:58px;border-radius:9px;background:#080808;border:1px solid var(--gold);color:#f5d77e;font-size:22px;font-weight:900;box-shadow:inset 0 0 12px #000}
+.cover{position:absolute;inset:0;background:linear-gradient(135deg,#b38b37,#f0d27a,#896321);display:flex;align-items:center;justify-content:center;color:#17120a;font-size:20px;font-weight:900;letter-spacing:2px;transition:transform .75s ease,opacity .75s ease}
+.cover.hidden{transform:translateY(-110%);opacity:0;pointer-events:none}
+button{width:100%;border:0;border-radius:9px;padding:15px;background:linear-gradient(135deg,#f0d27a,#b88b32);color:#17120a;font-size:15px;font-weight:900;letter-spacing:1px;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+#message{min-height:42px;text-align:center;line-height:1.45;color:#e5d7b4;font-size:14px;margin:14px 0 0}
+.rules{margin-top:17px;padding:14px;border-top:1px solid #393127;color:#aaa18f;font-size:12px;line-height:1.55}
+.rules strong{color:#d8bd77}
+.back{text-align:center;margin-top:20px;font-size:13px}
+footer{text-align:center;color:#777;font-size:11px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">🦩 EL BINGOSAN · JOHNNY92</div>
+<h1>RASPA Y GANA</h1>
+<div class="subtitle">Una oportunidad diaria por dirección IP</div>
+</header>
+<main>
+<section class="panel">
+<div class="prize"><small>PREMIO PARA LA COMBINACIÓN GANADORA</small>2.000 CUP</div>
+<p class="instructions">Pulsa el botón para descubrir tus cinco números. La jugada se registra una sola vez al día por dirección IP.</p>
+<div class="ticket" id="ticket" aria-live="polite">
+<div class="ticket-label">TU TARJETA</div>
+<div class="numbers" id="numbers"><span class="number">?</span><span class="number">?</span><span class="number">?</span><span class="number">?</span><span class="number">?</span></div>
+<div class="cover" id="cover">RASPA AQUÍ</div>
+</div>
+<button id="play">RASPAR MI TARJETA</button>
+<div id="message" role="status"></div>
+<div class="rules">
+<strong>Combinación ganadora:</strong> 81 · 23 · 09 · 12 · 46, en ese orden.<br>
+<strong>Premio:</strong> 2.000 CUP, entregados por el organizador tras verificar la tarjeta ganadora.<br>
+<strong>Reglas:</strong> participación gratuita; una jugada por IP por día, según la fecha de Brasil (São Paulo). Si compartes una conexión, otros usuarios de esa misma IP también comparten el límite diario. El sistema no permite garantizar una identidad única mediante IP.
+</div>
+</section>
+<div class="back"><a href="/">← Volver a EL BINGOSAN</a></div>
+</main>
+<footer>© 2026 EL BINGOSAN · JOHNNY92</footer>
+<script>
+const button=document.getElementById("play");
+const message=document.getElementById("message");
+const numbersBox=document.getElementById("numbers");
+const cover=document.getElementById("cover");
+const ticket=document.getElementById("ticket");
+function showNumbers(numbers){
+ numbersBox.innerHTML="";
+ numbers.forEach(n=>{
+  const span=document.createElement("span");
+  span.className="number";
+  span.textContent=String(n).padStart(2,"0");
+  numbersBox.appendChild(span);
+ });
+ ticket.classList.add("ready");
+ cover.classList.add("hidden");
+}
+async function play(){
+ button.disabled=true;
+ button.textContent="PREPARANDO TARJETA…";
+ message.textContent="Registrando tu jugada segura…";
+ try{
+  const response=await fetch("/api/raspa",{method:"POST",headers:{Accept:"application/json"}});
+  const data=await response.json();
+  if(!response.ok||data.ok!==true) throw new Error(data.error||"No se pudo registrar la jugada.");
+  showNumbers(data.numeros);
+  if(data.ganador){
+   message.textContent="¡FELICIDADES! Tu tarjeta tiene la combinación ganadora. El organizador verificará y entregará los 2.000 CUP.";
+  }else if(data.yaJugo){
+   message.textContent="Esta es la tarjeta que ya habías jugado hoy desde esta IP. Podrás jugar nuevamente cuando cambie el día.";
+  }else{
+   message.textContent="Tarjeta revelada. Gracias por participar. Podrás jugar nuevamente mañana.";
+  }
+  button.textContent=data.yaJugo?"JUGADA DE HOY YA UTILIZADA":"JUGADA REGISTRADA";
+ }catch(error){
+  message.textContent=error.message;
+  button.disabled=false;
+  button.textContent="INTENTAR DE NUEVO";
+ }
+}
+button.addEventListener("click",play);
+</script>
+</body>
+</html>
