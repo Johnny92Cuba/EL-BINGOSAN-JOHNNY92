@@ -12,6 +12,9 @@ header{text-align:center;padding:30px 15px;background:linear-gradient(135deg,#08
 h1{color:#e5c45b;letter-spacing:3px;margin:8px 0}
 .sub{color:#d5d5d5;letter-spacing:3px}
 nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:18px}
+#juego{padding:0;overflow:hidden}
+#juego iframe{display:block;width:100%;height:960px;border:0;border-radius:12px;background:#090909}
+@media(max-width:600px){#juego iframe{height:1050px}}
 button{background:#d4af37;color:#111;border:0;padding:13px 19px;border-radius:7px;font-weight:bold;cursor:pointer}
 main{max-width:850px;margin:auto;padding:15px}
 .panel{background:#151515;border:1px solid #8c7026;border-radius:12px;padding:20px;margin:15px 0}
@@ -42,7 +45,7 @@ footer{text-align:center;color:#999;padding:30px}
 <nav>
 <button onclick="mostrar('publicos')">PRONÓSTICOS</button>
 <button onclick="mostrar('vip')">🔒 ZONA VIP</button>
-<button onclick="window.location.href='raspa-y-gana.html'">🎟️ RASPA Y GANA</button>
+<button onclick="mostrar('juego')">🎟️ RASPA Y GANA</button>
 <button onclick="mostrar('admin')">ADMINISTRADOR</button>
 </nav>
 
@@ -55,7 +58,7 @@ footer{text-align:center;color:#999;padding:30px}
   <p>Si descubres la combinación ganadora <strong>81 – 23 – 09 – 12 – 46</strong>, ¡el premio es tuyo!</p>
   <p><strong>¡Entra, raspa tu tarjeta y prueba tu suerte!</strong></p>
   <div class="acciones">
-   <button onclick="window.location.href='raspa-y-gana.html'">JUGAR AHORA</button>
+   <button onclick="cerrarAvisoRaspa();mostrar('juego')">JUGAR AHORA</button>
    <button class="secundario" onclick="cerrarAvisoRaspa()">CERRAR</button>
   </div>
  </div>
@@ -93,6 +96,10 @@ footer{text-align:center;color:#999;padding:30px}
 <textarea id="numeros" placeholder="Escribe los números del pronóstico"></textarea>
 <button onclick="publicar()">PUBLICAR PRONÓSTICO</button>
 <p id="mensaje"></p>
+</section>
+
+<section id="juego" class="panel hidden" aria-label="Juego Raspa y Gana">
+ <iframe src="raspa-y-gana.html" title="Raspa y Gana de EL BINGOSAN" loading="lazy"></iframe>
 </section>
 </main>
 
