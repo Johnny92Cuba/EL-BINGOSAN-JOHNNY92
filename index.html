@@ -21,6 +21,14 @@ input,select,textarea{width:100%;padding:12px;margin:7px 0;background:#252525;co
 .vip{color:#f1d36b}
 .hidden{display:none}
 footer{text-align:center;color:#999;padding:30px}
+
+#avisoRaspa{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:18px;z-index:9999}
+#avisoRaspa .aviso-caja{width:min(100%,430px);background:linear-gradient(145deg,#17130a,#090909);border:2px solid #d4af37;border-radius:16px;padding:25px 20px;text-align:center;box-shadow:0 0 35px rgba(212,175,55,.25)}
+#avisoRaspa h2{color:#f1d36b;margin:8px 0 14px}
+#avisoRaspa p{line-height:1.55;color:#f2f2f2}
+#avisoRaspa .premio{font-size:28px;font-weight:bold;color:#f5d76e;margin:14px 0}
+#avisoRaspa .acciones{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+#avisoRaspa .secundario{background:#333;color:#fff}
 </style>
 </head>
 <body>
@@ -37,6 +45,21 @@ footer{text-align:center;color:#999;padding:30px}
 <button onclick="window.location.href='raspa-y-gana.html'">🎟️ RASPA Y GANA</button>
 <button onclick="mostrar('admin')">ADMINISTRADOR</button>
 </nav>
+
+<div id="avisoRaspa" role="dialog" aria-modal="true" aria-labelledby="tituloAvisoRaspa">
+ <div class="aviso-caja">
+  <div style="font-size:42px">🎟️🦩</div>
+  <h2 id="tituloAvisoRaspa">¡RASPA Y GANA EN EL BINGOSAN!</h2>
+  <p>¡Hay un premio diario esperándote! Participa gratis en nuestro juego y prueba tu suerte.</p>
+  <div class="premio">2.000 CUP</div>
+  <p>Si descubres la combinación ganadora <strong>81 – 23 – 09 – 12 – 46</strong>, ¡el premio es tuyo!</p>
+  <p><strong>¡Entra, raspa tu tarjeta y prueba tu suerte!</strong></p>
+  <div class="acciones">
+   <button onclick="window.location.href='raspa-y-gana.html'">JUGAR AHORA</button>
+   <button class="secundario" onclick="cerrarAvisoRaspa()">CERRAR</button>
+  </div>
+ </div>
+</div>
 
 <main>
 <section id="publicos" class="panel">
@@ -127,7 +150,20 @@ async function publicar(){
   mensaje.textContent='Error de conexión.';
  }
 }
+function cerrarAvisoRaspa(){
+ document.getElementById('avisoRaspa').style.display='none';
+}
+function mostrarAvisoRaspaDiario(){
+ const hoy=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
+ const clave='bingosan_aviso_raspa_'+hoy;
+ try{
+  if(localStorage.getItem(clave)==='visto') return;
+  localStorage.setItem(clave,'visto');
+ }catch(e){}
+ document.getElementById('avisoRaspa').style.display='flex';
+}
 cargar();
+mostrarAvisoRaspaDiario();
 </script>
 </body>
 </html>
